@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Generator - Fast, Free Receipt & Invoice Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #2C2C2A;
+            background: #FFFFFF;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: #FFFFFF;
+            border-bottom: 0.5px solid #D3D1C7;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1D9E75;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav a {
+            color: #5F5E5A;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav a:hover {
+            color: #1D9E75;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #FAF8F3 0%, #F1EFE8 100%);
+            padding: 64px 24px;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #2C2C2A;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #5F5E5A;
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* App Container */
+        .app-wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        @media (max-width: 900px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+
+        .form-section h2,
+        .preview-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2C2C2A;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #5F5E5A;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 0.5px solid #D3D1C7;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #1D9E75;
+            box-shadow: 0 0 0 2px rgba(29, 158, 117, 0.1);
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        button {
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 0.5px solid #D3D1C7;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-primary {
+            background: #1D9E75;
+            color: white;
+            border: none;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn-primary:hover {
+            background: #0F6E56;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #2C2C2A;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #F1EFE8;
+            border-color: #B4B2A9;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-delete {
+            background: #FCEBEB;
+            color: #A32D2D;
+            border: 0.5px solid #F09595;
+            font-size: 12px;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .btn-delete:hover {
+            background: #F7C1C1;
+        }
+
+        /* Receipt Paper */
+        .receipt-paper {
+            background: #FAF8F3;
+            border: 0.5px solid #D4D2C8;
+            border-radius: 4px;
+            padding: 24px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            width: 280px;
+            margin: 0 auto;
+            color: #2C2C2A;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .receipt-datetime {
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 10px;
+            color: #5F5E5A;
+        }
+
+        .receipt-items {
+            border-top: 1px dashed #9A9895;
+            border-bottom: 1px dashed #9A9895;
+            margin: 12px 0;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .receipt-item-detail {
+            font-size: 10px;
+            color: #5F5E5A;
+        }
+
+        .receipt-item-price {
+            text-align: right;
+            font-weight: bold;
+            min-width: 60px;
+        }
+
+        .receipt-empty {
+            text-align: center;
+            color: #888780;
+            font-size: 11px;
+            padding: 20px 0;
+        }
+
+        .receipt-totals {
+            margin-top: 12px;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .receipt-final {
+            border-top: 1px dashed #9A9895;
+            padding-top: 8px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .receipt-footer {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 9px;
+            color: #888780;
+        }
+
+        .items-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        /* Features Section */
+        .features {
+            background: #F1EFE8;
+            padding: 60px 24px;
+        }
+
+        .features-content {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .features h2 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #2C2C2A;
+            text-align: center;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 24px;
+            border-radius: 8px;
+            border: 0.5px solid #D3D1C7;
+        }
+
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2C2C2A;
+        }
+
+        .feature-card p {
+            font-size: 14px;
+            color: #5F5E5A;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            background: #2C2C2A;
+            color: #B4B2A9;
+            padding: 40px 24px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #D3D1C7;
+            text-decoration: none;
+            margin: 0 8px;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Utility */
+        .hidden {
+            display: none;
+        }
+
+        @media print {
+            header, .hero, .features, footer, .form-section, .preview-section > h2, .items-list {
+                display: none !important;
+            }
+
+            .receipt-paper {
+                width: 80mm !important;
+                padding: 10mm !important;
+                background: white !important;
+                border: none !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <a href="#" class="logo">Receipt.io</a>
+            <nav class="nav">
+                <a href="#app">Generator</a>
+                <a href="#features">Features</a>
+                <a href="#faq">FAQ</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Generate receipts in seconds</h1>
+            <p>Create professional receipts, invoices, and quotes instantly. Print or download as PDF. No signup, no fees.</p>
+        </div>
+    </section>
+
+    <!-- App -->
+    <section id="app" class="app-wrapper">
+        <div class="app-grid">
+            <!-- Form -->
+            <div class="form-section">
+                <h2>Add items</h2>
+
+                <div class="form-group">
+                    <label>Business name</label>
+                    <input type="text" id="businessName" value="My Store" placeholder="My Store">
+                </div>
+
+                <div class="form-group">
+                    <label>Item name</label>
+                    <input type="text" id="itemName" placeholder="Coffee" onkeypress="if(event.key==='Enter') addItem()">
+                </div>
+
+                <div class="two-column">
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="itemQty" value="1" min="0.1" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>Price ($)</label>
+                        <input type="number" id="itemPrice" placeholder="5.99" min="0" step="0.01" onkeypress="if(event.key==='Enter') addItem()">
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="addItem()">+ Add item</button>
+
+                <div id="taxSection" class="hidden">
+                    <div class="form-group">
+                        <label>Tax rate (%)</label>
+                        <input type="number" id="taxRate" value="0" min="0" step="0.1" onchange="updateReceipt()">
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn-secondary" onclick="printReceipt()">🖨️ Print</button>
+                        <button class="btn-secondary" onclick="downloadPDF()">⬇️ PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receipt Preview -->
+            <div class="preview-section">
+                <h2>Receipt preview</h2>
+                <div class="receipt-paper" id="receipt">
+                    <div class="receipt-header" id="receiptName">My Store</div>
+                    <div class="receipt-datetime" id="receiptDate"></div>
+                    <div class="receipt-items" id="receiptItems">
+                        <div class="receipt-empty">Items will appear here</div>
+                    </div>
+                    <div class="receipt-totals" id="receiptTotals"></div>
+                    <div class="receipt-footer">Thank you!</div>
+                </div>
+
+                <div class="items-list" id="itemsList"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="features">
+        <div class="features-content">
+            <h2>Why Receipt.io?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>Instant receipts</h3>
+                    <p>Create receipts instantly without any complex software. Add items and print in seconds.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🖨️</div>
+                    <h3>Print & PDF</h3>
+                    <p>Print directly to paper or download as PDF. Works on any device—desktop, tablet, mobile.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏪</div>
+                    <h3>For any business</h3>
+                    <p>Small shops, freelancers, food carts, services—anyone who needs receipts fast.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Private</h3>
+                    <p>Everything stays on your device. No signup, no tracking, no data sent anywhere.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Free forever</h3>
+                    <p>No subscription, no hidden fees, no limits. Generate as many receipts as you need.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>Mobile friendly</h3>
+                    <p>Use on your phone at the register, on a tablet, or desktop. Perfect for any setup.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>Receipt.io © 2025 • <a href="#">Made with code</a> • <a href="#">GitHub</a></p>
+    </footer>
+
+    <script>
+        const items = [];
+        let businessName = 'My Store';
+
+        function updateBusinessName() {
+            businessName = document.getElementById('businessName').value || 'My Store';
+            document.getElementById('receiptName').textContent = businessName;
+        }
+
+        function addItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const qty = parseFloat(document.getElementById('itemQty').value) || 1;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+
+            if (!name || !price || price < 0) {
+                alert('Please fill in all fields correctly');
+                return;
+            }
+
+            items.push({
+                id: Date.now(),
+                name,
+                qty,
+                price
+            });
+
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemQty').value = '1';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemName').focus();
+
+            updateReceipt();
+        }
+
+        function removeItem(id) {
+            const index = items.findIndex(item => item.id === id);
+            if (index > -1) {
+                items.splice(index, 1);
+                updateReceipt();
+            }
+        }
+
+        function updateReceipt() {
+            updateBusinessName();
+            
+            const now = new Date();
+            document.getElementById('receiptDate').textContent = 
+                now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+
+            if (items.length === 0) {
+                document.getElementById('receiptItems').innerHTML = '<div class="receipt-empty">Items will appear here</div>';
+                document.getElementById('receiptTotals').innerHTML = '';
+                document.getElementById('itemsList').innerHTML = '';
+                document.getElementById('taxSection').classList.add('hidden');
+                return;
+            }
+
+            // Update items display
+            let itemsHTML = '';
+            items.forEach(item => {
+                const lineTotal = (item.qty * item.price).toFixed(2);
+                itemsHTML += `
+                    <div class="receipt-item">
+                        <div>
+                            <div>${item.name}</div>
+                            <div class="receipt-item-detail">${item.qty} × $${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="receipt-item-price">$${lineTotal}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('receiptItems').innerHTML = itemsHTML;
+
+            // Calculate totals
+            const subtotal = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            const total = subtotal + tax;
+
+            let totalsHTML = `
+                <div class="receipt-line">
+                    <div>Subtotal</div>
+                    <div>$${subtotal.toFixed(2)}</div>
+                </div>
+            `;
+
+            if (tax > 0) {
+                totalsHTML += `
+                    <div class="receipt-line">
+                        <div>Tax (${taxRate}%)</div>
+                        <div>$${tax.toFixed(2)}</div>
+                    </div>
+                `;
+            }
+
+            totalsHTML += `
+                <div class="receipt-final">
+                    <div>TOTAL</div>
+                    <div>$${total.toFixed(2)}</div>
+                </div>
+            `;
+
+            document.getElementById('receiptTotals').innerHTML = totalsHTML;
+
+            // Update items list
+            let listHTML = '';
+            items.forEach(item => {
+                listHTML += `
+                    <button class="btn-delete" onclick="removeItem(${item.id})">
+                        🗑️ ${item.name}
+                    </button>
+                `;
+            });
+            document.getElementById('itemsList').innerHTML = listHTML;
+            document.getElementById('taxSection').classList.remove('hidden');
+        }
+
+        function printReceipt() {
+            window.print();
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: [80, 200]
+            });
+
+            const pageWidth = doc.internal.pageSize.getWidth();
+            let y = 10;
+
+            doc.setFont('courier', 'bold');
+            doc.setFontSize(12);
+            doc.text(businessName, pageWidth / 2, y, { align: 'center' });
+            
+            y += 8;
+            doc.setFont('courier', 'normal');
+            doc.setFontSize(8);
+            const now = new Date();
+            doc.text(now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}), 5, y);
+            
+            y += 6;
+            doc.text('─'.repeat(30), pageWidth / 2, y, { align: 'center' });
+            
+            y += 8;
+            doc.setFontSize(9);
+            
+            items.forEach(item => {
+                const lineTotal = (item.qty * item.price).toFixed(2);
+                const line = `${item.name.substring(0, 15).padEnd(15)} ${lineTotal.padStart(9)}`;
+                doc.text(line, 5, y);
+                y += 5;
+            });
+
+            y += 2;
+            doc.text('─'.repeat(30), 5, y);
+            y += 5;
+
+            const subtotal = items.reduce((sum, item) => sum + (item.qty * item.price), 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            const total = subtotal + tax;
+
+            doc.setFont('courier', 'normal');
+            const subtotalLine = `Subtotal: $${subtotal.toFixed(2).padStart(16)}`;
+            doc.text(subtotalLine, 5, y);
+            
+            if (tax > 0) {
+                y += 5;
+                const taxLine = `Tax (${taxRate}%): $${tax.toFixed(2).padStart(14)}`;
+                doc.text(taxLine, 5, y);
+            }
+
+            y += 5;
+            doc.text('─'.repeat(30), 5, y);
+            y += 5;
+
+            doc.setFont('courier', 'bold');
+            const totalLine = `TOTAL: $${total.toFixed(2).padStart(19)}`;
+            doc.text(totalLine, 5, y);
+
+            doc.save('receipt.pdf');
+        }
+
+        // Initialize
+        updateReceipt();
+        document.getElementById('businessName').addEventListener('change', updateReceipt);
+    </script>
+</body>
+</html>
